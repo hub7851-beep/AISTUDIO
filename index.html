@@ -1,0 +1,1022 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mistral Studio Pro v3 - IA Locale & Cloud</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#08090c;--s1:#111318;--s2:#181b23;--s3:#1f2330;--bd:#272b38;--ac:#f97316;--ac2:#fbbf24;--tx:#dde1ed;--mu:#5a6070;--ok:#34d399;--er:#f87171;--bl:#60a5fa;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Syne',sans-serif;background:var(--bg);color:var(--tx);min-height:100vh;overflow-x:hidden;}
+body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(249,115,22,.025)1px,transparent 1px),linear-gradient(90deg,rgba(249,115,22,.025)1px,transparent 1px);background-size:48px 48px;pointer-events:none;z-index:0;}
+.wrap{position:relative;z-index:1;max-width:1200px;margin:0 auto;padding:0 20px;}
+
+/* HEADER */
+header{padding:20px 0;border-bottom:1px solid var(--bd);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;}
+.logo{display:flex;align-items:center;gap:10px;}
+.logo-icon{width:40px;height:40px;background:linear-gradient(135deg,var(--ac),var(--ac2));border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;}
+.logo-text{font-size:1.4rem;font-weight:800;letter-spacing:-.5px;}
+.logo-text span{color:var(--ac);}
+.logo-badge{font-size:.65rem;background:rgba(249,115,22,.15);color:var(--ac);border:1px solid rgba(249,115,22,.3);border-radius:4px;padding:2px 6px;font-family:'DM Mono',monospace;margin-left:6px;vertical-align:middle;}
+
+/* API KEYS PANEL */
+.keys-panel{display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
+.key-input{display:flex;align-items:center;gap:6px;background:var(--s1);border:1px solid var(--bd);border-radius:8px;padding:6px 10px;}
+.key-input label{font-size:.68rem;color:var(--mu);font-family:'DM Mono',monospace;white-space:nowrap;}
+.key-input input{background:none;border:none;outline:none;color:var(--tx);font-family:'DM Mono',monospace;font-size:.75rem;width:140px;}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--mu);transition:background .3s;flex-shrink:0;}
+.dot.ok{background:var(--ok);box-shadow:0 0 7px var(--ok);}
+.dot.er{background:var(--er);}
+.save-btn{padding:6px 12px;background:linear-gradient(135deg,var(--ac),var(--ac2));border:none;border-radius:7px;color:#fff;font-family:'Syne',sans-serif;font-weight:700;font-size:.75rem;cursor:pointer;white-space:nowrap;}
+.save-btn:hover{opacity:.85;}
+.mode-toggle{display:flex;gap:4px;background:var(--s1);border:1px solid var(--bd);border-radius:7px;padding:3px;}
+.mode-toggle button{padding:4px 10px;border:none;border-radius:5px;background:none;color:var(--mu);font-size:.7rem;cursor:pointer;font-weight:600;}
+.mode-toggle button.active{background:var(--ac);color:#fff;}
+
+/* TABS */
+.tabs{display:flex;gap:3px;margin:24px 0 20px;background:var(--s1);border:1px solid var(--bd);border-radius:11px;padding:4px;flex-wrap:wrap;}
+.tb{flex:1;min-width:90px;padding:9px 10px;border:none;border-radius:8px;background:none;color:var(--mu);font-family:'Syne',sans-serif;font-size:.75rem;font-weight:700;cursor:pointer;transition:all .18s;display:flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap;}
+.tb:hover{color:var(--tx);background:var(--s2);}
+.tb.on{background:linear-gradient(135deg,var(--ac),var(--ac2));color:#fff;}
+
+/* PANELS */
+.panel{display:none;animation:fu .28s ease;}
+.panel.on{display:block;}
+@keyframes fu{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+.ptitle{font-size:1.5rem;font-weight:800;margin-bottom:4px;letter-spacing:-.4px;}
+.psub{color:var(--mu);font-size:.85rem;margin-bottom:20px;}
+
+/* CARDS */
+.card{background:var(--s1);border:1px solid var(--bd);border-radius:13px;padding:20px;margin-bottom:16px;}
+.card label,.lbl{display:block;font-size:.72rem;font-weight:700;color:var(--mu);text-transform:uppercase;letter-spacing:.9px;margin-bottom:7px;}
+textarea,input[type=text],select{width:100%;background:var(--s2);border:1px solid var(--bd);border-radius:7px;color:var(--tx);font-family:'DM Mono',monospace;font-size:.84rem;padding:10px 12px;outline:none;transition:border-color .2s;resize:vertical;}
+textarea:focus,input[type=text]:focus,select:focus{border-color:var(--ac);}
+select option{background:var(--s2);}
+.row{display:flex;gap:12px;flex-wrap:wrap;}
+.row>*{flex:1;min-width:120px;}
+
+/* BUTTONS */
+.btn{padding:10px 18px;border:none;border-radius:7px;font-family:'Syne',sans-serif;font-weight:700;font-size:.84rem;cursor:pointer;transition:all .18s;display:inline-flex;align-items:center;gap:6px;}
+.btn-p{background:linear-gradient(135deg,var(--ac),var(--ac2));color:#fff;}
+.btn-p:hover{transform:translateY(-1px);box-shadow:0 5px 18px rgba(249,115,22,.35);}
+.btn-p:disabled{opacity:.45;cursor:not-allowed;transform:none;}
+.btn-s{background:var(--s2);color:var(--tx);border:1px solid var(--bd);}
+.btn-s:hover{border-color:var(--ac);color:var(--ac);}
+.btn-bar{display:flex;gap:8px;align-items:center;margin-top:14px;flex-wrap:wrap;}
+
+/* OUTPUT */
+.out-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;}
+.out-lbl{font-size:.7rem;font-weight:700;color:var(--mu);text-transform:uppercase;letter-spacing:.9px;}
+.outbox{background:var(--s2);border:1px solid var(--bd);border-radius:9px;padding:16px;min-height:100px;font-family:'DM Mono',monospace;font-size:.82rem;line-height:1.75;color:var(--tx);white-space:pre-wrap;word-break:break-word;}
+.outbox.empty{color:var(--mu);font-style:italic;}
+
+/* LOADER */
+.loader{display:none;align-items:center;gap:5px;color:var(--ac);font-size:.8rem;}
+.loader.on{display:flex;}
+.dots span{display:inline-block;width:5px;height:5px;background:var(--ac);border-radius:50%;animation:bop .9s infinite;}
+.dots span:nth-child(2){animation-delay:.14s;}
+.dots span:nth-child(3){animation-delay:.28s;}
+@keyframes bop{0%,80%,100%{transform:translateY(0);}40%{transform:translateY(-5px);}}
+
+/* CHIPS */
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:8px;}
+.chip{padding:4px 12px;border-radius:18px;background:var(--s2);border:1px solid var(--bd);font-size:.75rem;cursor:pointer;transition:all .14s;color:var(--mu);}
+.chip:hover,.chip.on{border-color:var(--ac);color:var(--ac);background:rgba(249,115,22,.08);}
+
+/* SLIDER */
+.sl-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;}
+.sl-row span:last-child{font-family:'DM Mono',monospace;color:var(--ac);font-size:.82rem;}
+input[type=range]{width:100%;-webkit-appearance:none;height:3px;background:var(--bd);border-radius:2px;outline:none;}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;background:var(--ac);border-radius:50%;cursor:pointer;}
+
+/* CHAT */
+.chat-box{background:var(--s2);border:1px solid var(--bd);border-radius:9px;padding:16px;height:340px;overflow-y:auto;margin-bottom:12px;display:flex;flex-direction:column;gap:12px;}
+.cm{display:flex;flex-direction:column;gap:3px;animation:fu .2s ease;}
+.cm.user{align-items:flex-end;}
+.cm.assistant{align-items:flex-start;}
+.bubble{max-width:75%;padding:10px 14px;border-radius:9px;font-size:.84rem;line-height:1.6;white-space:pre-wrap;}
+.cm.user .bubble{background:linear-gradient(135deg,var(--ac),var(--ac2));color:#fff;border-bottom-right-radius:2px;}
+.cm.assistant .bubble{background:var(--s1);border:1px solid var(--bd);color:var(--tx);font-family:'DM Mono',monospace;font-size:.8rem;border-bottom-left-radius:2px;}
+.crole{font-size:.67rem;color:var(--mu);font-weight:700;text-transform:uppercase;letter-spacing:.5px;}
+.chat-row{display:flex;gap:8px;align-items:flex-end;}
+.chat-row textarea{flex:1;resize:none;min-height:44px;max-height:130px;}
+
+/* IMAGE GRID */
+.img-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px;margin-top:14px;}
+.img-card{position:relative;border-radius:9px;overflow:hidden;border:1px solid var(--bd);background:var(--s2);}
+.img-card img{width:100%;height:180px;object-fit:cover;display:block;}
+.img-card .dl{position:absolute;bottom:6px;right:6px;background:rgba(0,0,0,.7);border:none;border-radius:5px;color:#fff;padding:4px 8px;font-size:.72rem;cursor:pointer;backdrop-filter:blur(4px);}
+.img-card .dl:hover{background:var(--ac);}
+.img-ph{height:180px;display:flex;align-items:center;justify-content:center;color:var(--mu);font-size:.8rem;}
+
+/* VIDEO PREVIEW */
+.vid-container{background:var(--s2);border:1px solid var(--bd);border-radius:9px;padding:20px;margin-top:14px;}
+.vid-container video{width:100%;border-radius:8px;}
+.vid-info{margin-top:10px;font-size:.8rem;color:var(--mu);}
+
+/* WEBSITE PREVIEW */
+.web-preview{border:1px solid var(--bd);border-radius:9px;overflow:hidden;margin-top:14px;background:#fff;}
+.web-preview iframe{width:100%;height:500px;border:none;background:#fff;}
+.web-toolbar{background:var(--s1);padding:8px 12px;display:flex;gap:8px;align-items:center;border-bottom:1px solid var(--bd);}
+.web-toolbar button{padding:4px 10px;font-size:.75rem;}
+
+/* AGENT CARDS */
+.agent-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;margin-bottom:20px;}
+.agent-card{background:var(--s1);border:1px solid var(--bd);border-radius:13px;padding:18px;transition:border-color .2s;cursor:pointer;}
+.agent-card:hover,.agent-card.selected{border-color:var(--ac);}
+.agent-card.selected{background:rgba(249,115,22,.05);}
+.agent-icon{font-size:2rem;margin-bottom:10px;}
+.agent-name{font-size:1rem;font-weight:700;margin-bottom:5px;}
+.agent-desc{font-size:.8rem;color:var(--mu);line-height:1.5;}
+.agent-badge{display:inline-block;background:rgba(249,115,22,.12);color:var(--ac);border:1px solid rgba(249,115,22,.25);border-radius:4px;padding:2px 7px;font-size:.68rem;font-family:'DM Mono',monospace;margin-top:8px;}
+
+/* STEPS */
+.step{display:flex;gap:10px;align-items:flex-start;padding:10px;background:var(--s2);border-radius:7px;margin-bottom:8px;border:1px solid var(--bd);}
+.step-num{width:22px;height:22px;border-radius:50%;background:linear-gradient(135deg,var(--ac),var(--ac2));color:#fff;font-size:.72rem;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.step-txt{font-size:.82rem;line-height:1.5;color:var(--tx);}
+.step.running{border-color:var(--ac);}
+.step.done{border-color:var(--ok);}
+.step.done .step-num{background:var(--ok);}
+
+/* PROGRESS */
+.progress{height:3px;background:var(--bd);border-radius:2px;overflow:hidden;margin-bottom:14px;}
+.progress-bar{height:100%;background:linear-gradient(90deg,var(--ac),var(--ac2));width:0%;transition:width .4s ease;border-radius:2px;}
+
+/* REAL-TIME INFO */
+.realtime-info{background:var(--s2);border:1px solid var(--bd);border-radius:8px;padding:12px;margin-bottom:16px;display:flex;gap:20px;flex-wrap:wrap;align-items:center;}
+.rt-item{display:flex;align-items:center;gap:8px;font-size:.85rem;}
+.rt-label{color:var(--mu);font-size:.75rem;}
+.rt-value{font-family:'DM Mono',monospace;color:var(--ac);font-weight:600;}
+
+/* TOAST */
+.toast{position:fixed;bottom:22px;right:22px;background:var(--s2);border:1px solid var(--bd);border-radius:9px;padding:10px 16px;font-size:.82rem;display:flex;align-items:center;gap:8px;transform:translateY(70px);opacity:0;transition:all .28s cubic-bezier(.34,1.56,.64,1);z-index:9999;}
+.toast.show{transform:translateY(0);opacity:1;}
+.toast.ok{border-color:var(--ok);}
+.toast.er{border-color:var(--er);}
+
+/* MODEL TAG */
+.mtag{display:inline-block;background:rgba(249,115,22,.1);color:var(--ac);border:1px solid rgba(249,115,22,.25);border-radius:4px;padding:1px 7px;font-size:.68rem;font-family:'DM Mono',monospace;}
+
+::-webkit-scrollbar{width:5px;}
+::-webkit-scrollbar-track{background:var(--s1);}
+::-webkit-scrollbar-thumb{background:var(--bd);border-radius:3px;}
+@media(max-width:768px){
+  .key-input input{width:100px;}
+  .tb{font-size:.7rem;padding:7px 6px;min-width:70px;}
+  .keys-panel{gap:5px;}
+  .row{flex-direction:column;}
+  .row>*{min-width:100%;}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- HEADER -->
+<header>
+  <div class="logo">
+    <div class="logo-icon">⚡</div>
+    <div class="logo-text">Mistral <span>Studio</span><span class="logo-badge">v3</span></div>
+  </div>
+  
+  <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+    <div class="mode-toggle">
+      <button class="active" id="modeCloud" onclick="setAPIMode('cloud')">☁️ Cloud</button>
+      <button id="modeLocal" onclick="setAPIMode('local')">💻 Local</button>
+    </div>
+    
+    <div class="keys-panel">
+      <div class="key-input">
+        <label>MISTRAL</label>
+        <input type="password" id="mistralKey" placeholder="sk-...">
+        <div class="dot" id="dotMistral"></div>
+      </div>
+      <div class="key-input">
+        <label>STABILITY</label>
+        <input type="password" id="stabilityKey" placeholder="sk-...">
+        <div class="dot" id="dotStability"></div>
+      </div>
+      <div class="key-input">
+        <label>OPENAI</label>
+        <input type="password" id="openaiKey" placeholder="sk-...">
+        <div class="dot" id="dotOpenAI"></div>
+      </div>
+      <button class="save-btn" onclick="saveKeys()">💾</button>
+    </div>
+  </div>
+</header>
+
+<!-- REAL-TIME INFO -->
+<div class="realtime-info" id="realtimeInfo">
+  <div class="rt-item">
+    <span class="rt-label"> Heure:</span>
+    <span class="rt-value" id="rtTime">--:--</span>
+  </div>
+  <div class="rt-item">
+    <span class="rt-label">📅 Date:</span>
+    <span class="rt-value" id="rtDate">----</span>
+  </div>
+  <div class="rt-item">
+    <span class="rt-label">🌍 Local:</span>
+    <span class="rt-value" id="rtLocal">Offline</span>
+  </div>
+  <div class="rt-item">
+    <span class="rt-label">🤖 Modèle:</span>
+    <span class="rt-value" id="rtModel">-</span>
+  </div>
+</div>
+
+<!-- TABS -->
+<nav class="tabs">
+  <button class="tb on" data-tab="redaction">✍️ Rédaction</button>
+  <button class="tb" data-tab="traduction">🌍 Traduction</button>
+  <button class="tb" data-tab="code">💻 Code</button>
+  <button class="tb" data-tab="website">🌐 Site Web</button>
+  <button class="tb" data-tab="images">🎨 Images</button>
+  <button class="tb" data-tab="video">🎬 Vidéo</button>
+  <button class="tb" data-tab="chat">💬 Chat</button>
+  <button class="tb" data-tab="agents">🤖 Agents</button>
+</nav>
+
+<!-- ══ RÉDACTION ══ -->
+<div class="panel on" id="tab-redaction">
+  <p class="ptitle">Génération de contenu</p>
+  <p class="psub">Articles, emails, posts, scripts, poèmes...</p>
+  <div class="card">
+    <label>Type de contenu</label>
+    <div class="chips" id="ctChips">
+      <div class="chip on" data-v="article de blog">Article blog</div>
+      <div class="chip" data-v="email professionnel">Email pro</div>
+      <div class="chip" data-v="post Instagram">Instagram</div>
+      <div class="chip" data-v="post LinkedIn">LinkedIn</div>
+      <div class="chip" data-v="script YouTube">Script YT</div>
+      <div class="chip" data-v="poème">Poème</div>
+      <div class="chip" data-v="histoire courte">Histoire</div>
+    </div>
+  </div>
+  <div class="card">
+    <label>Sujet / Consigne</label>
+    <textarea id="redPrompt" rows="4" placeholder="Ex: Écris un article sur l'IA dans la médecine..."></textarea>
+    <div class="row" style="margin-top:12px">
+      <div>
+        <label>Langue</label>
+        <select id="redLang"><option>Français</option><option>Anglais</option><option>Arabe</option><option>Espagnol</option></select>
+      </div>
+      <div>
+        <label>Créativité</label>
+        <div class="sl-row"><span>Précis → Créatif</span><span id="tvVal">0.7</span></div>
+        <input type="range" id="tvSlider" min="0" max="1" step="0.1" value="0.7" oninput="document.getElementById('tvVal').textContent=this.value">
+      </div>
+    </div>
+    <div class="btn-bar">
+      <button class="btn btn-p" onclick="gen('red')">⚡ Générer</button>
+      <div class="loader" id="l-red"><div class="dots"><span></span><span></span><span></span></div> En cours...</div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="out-hdr">
+      <span class="out-lbl">Résultat</span>
+      <button class="btn btn-s" style="padding:4px 10px;font-size:.72rem" onclick="cp('redOut')">⎘ Copier</button>
+    </div>
+    <div class="outbox empty" id="redOut">Le contenu apparaîtra ici...</div>
+  </div>
+</div>
+
+<!-- ══ CODE & WEBSITE ══ -->
+<div class="panel" id="tab-code">
+  <p class="ptitle">Assistant code</p>
+  <p class="psub">Générer, expliquer, corriger du code</p>
+  <div class="card">
+    <div class="row">
+      <div>
+        <label>Mode</label>
+        <select id="codeMode">
+          <option value="gen">Générer</option>
+          <option value="exp">Expliquer</option>
+          <option value="fix">Corriger</option>
+          <option value="opt">Optimiser</option>
+        </select>
+      </div>
+      <div>
+        <label>Langage</label>
+        <select id="codeLang">
+          <option>Python</option>
+          <option>JavaScript</option>
+          <option>HTML/CSS</option>
+          <option>PHP</option>
+          <option>SQL</option>
+        </select>
+      </div>
+    </div>
+    <div style="margin-top:12px">
+      <label>Description / Code</label>
+      <textarea id="codeIn" rows="6" placeholder="Décris ce que tu veux créer..."></textarea>
+    </div>
+    <div class="btn-bar">
+      <button class="btn btn-p" onclick="gen('code')">💻 Générer</button>
+      <div class="loader" id="l-code"><div class="dots"><span></span><span></span><span></span></div> Traitement...</div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="out-hdr"><span class="out-lbl">Code</span>
+      <button class="btn btn-s" style="padding:4px 10px;font-size:.72rem" onclick="cp('codeOut')">⎘ Copier</button>
+    </div>
+    <div class="outbox empty" id="codeOut" style="font-family:'DM Mono',monospace;font-size:.79rem">Le code apparaîtra ici...</div>
+  </div>
+</div>
+
+<!-- ══ WEBSITE GENERATOR ══ -->
+<div class="panel" id="tab-website">
+  <p class="ptitle">Générateur de site web</p>
+  <p class="psub">Crée un site complet avec aperçu en direct</p>
+  <div class="card">
+    <label>Type de site</label>
+    <div class="chips" id="webChips">
+      <div class="chip on" data-v="landing page moderne">Landing page</div>
+      <div class="chip" data-v="portfolio personnel">Portfolio</div>
+      <div class="chip" data-v="site e-commerce simple">E-commerce</div>
+      <div class="chip" data-v="blog minimaliste">Blog</div>
+      <div class="chip" data-v="dashboard admin">Dashboard</div>
+    </div>
+    <div style="margin-top:12px">
+      <label>Description détaillée</label>
+      <textarea id="webPrompt" rows="4" placeholder="Décris ton site : couleurs, sections, fonctionnalités..."></textarea>
+    </div>
+    <div class="btn-bar">
+      <button class="btn btn-p" onclick="genWebsite()">🌐 Générer le site</button>
+      <div class="loader" id="l-web"><div class="dots"><span></span><span></span><span></span></div> Construction...</div>
+    </div>
+  </div>
+  <div class="web-preview" id="webPreview" style="display:none">
+    <div class="web-toolbar">
+      <button class="btn btn-s" onclick="refreshWeb()">🔄 Refresh</button>
+      <button class="btn btn-s" onclick="downloadWeb()">⬇ Télécharger</button>
+      <span style="margin-left:auto;font-size:.8rem;color:var(--mu)">Aperçu en direct</span>
+    </div>
+    <iframe id="webFrame" sandbox="allow-scripts allow-same-origin"></iframe>
+  </div>
+</div>
+
+<!-- ══ IMAGES ══ -->
+<div class="panel" id="tab-images">
+  <p class="ptitle">Génération d'images</p>
+  <p class="psub">Pollinations (gratuit) + Stability AI + DALL-E</p>
+  <div class="card">
+    <div class="row">
+      <div>
+        <label>Source</label>
+        <select id="imgSrc">
+          <option value="pollinations">🆓 Pollinations (gratuit)</option>
+          <option value="stability">🔑 Stability AI</option>
+          <option value="dalle">🔑 DALL-E 3</option>
+        </select>
+      </div>
+      <div>
+        <label>Style</label>
+        <select id="imgStyle">
+          <option value="">Aucun</option>
+          <option value="photorealistic">Photoréaliste</option>
+          <option value="digital art">Art digital</option>
+          <option value="anime">Anime</option>
+          <option value="3d render">3D</option>
+        </select>
+      </div>
+      <div>
+        <label>Taille</label>
+        <select id="imgSize">
+          <option value="512x512">512×512</option>
+          <option value="1024x1024">1024×1024</option>
+        </select>
+      </div>
+    </div>
+    <div style="margin-top:12px">
+      <label>Prompt</label>
+      <textarea id="imgPrompt" rows="3" placeholder="Décris l'image..."></textarea>
+    </div>
+    <div class="btn-bar">
+      <button class="btn btn-p" onclick="genImg()">🎨 Générer</button>
+      <button class="btn btn-s" onclick="enhanceImgPrompt()">✨ Améliorer prompt</button>
+      <div class="loader" id="l-img"><div class="dots"><span></span><span></span><span></span></div> Génération...</div>
+    </div>
+  </div>
+  <div id="imgResults"></div>
+</div>
+
+<!-- ══ VIDEO ═ -->
+<div class="panel" id="tab-video">
+  <p class="ptitle">Génération vidéo</p>
+  <p class="psub">Création de scénarios et génération via APIs</p>
+  <div class="card">
+    <label>Type de vidéo</label>
+    <div class="chips" id="vidChips">
+      <div class="chip on" data-v="scénario">Scénario</div>
+      <div class="chip" data-v="storyboard">Storyboard</div>
+      <div class="chip" data-v="script tournage">Script</div>
+    </div>
+    <div style="margin-top:12px">
+      <label>Description</label>
+      <textarea id="vidPrompt" rows="4" placeholder="Décris ta vidéo..."></textarea>
+    </div>
+    <div class="btn-bar">
+      <button class="btn btn-p" onclick="genVideo()">🎬 Générer</button>
+      <div class="loader" id="l-vid"><div class="dots"><span></span><span></span><span></span></div> Création...</div>
+    </div>
+  </div>
+  <div class="vid-container" id="vidResult" style="display:none">
+    <div class="outbox" id="vidOut"></div>
+    <div class="vid-info" id="vidInfo"></div>
+  </div>
+</div>
+
+<!-- ══ CHAT ══ -->
+<div class="panel" id="tab-chat">
+  <p class="ptitle">Chat IA</p>
+  <p class="psub">Conversation avec mémoire de contexte</p>
+  <div class="card" style="padding:14px">
+    <div class="row" style="margin-bottom:10px">
+      <div>
+        <label>Personnalité</label>
+        <select id="chatPersona">
+          <option value="assistant utile">Assistant général</option>
+          <option value="expert en programmation">Développeur expert</option>
+          <option value="professeur patient">Professeur</option>
+          <option value="coach motivant">Coach</option>
+        </select>
+      </div>
+      <div style="display:flex;align-items:flex-end">
+        <button class="btn btn-s" onclick="clearChat()" style="width:100%">🗑 Effacer</button>
+      </div>
+    </div>
+    <div class="chat-box" id="chatBox">
+      <div style="text-align:center;color:var(--mu);font-size:.8rem;margin:auto">Commencez la conversation ✨</div>
+    </div>
+    <div class="chat-row">
+      <textarea id="chatIn" rows="2" placeholder="Message..." onkeydown="chatKey(event)"></textarea>
+      <button class="btn btn-p" onclick="sendChat()" id="chatBtn" style="padding:10px 16px">↑</button>
+    </div>
+    <div class="loader" id="l-chat" style="margin-top:6px"><div class="dots"><span></span><span></span><span></span></div> Réflexion...</div>
+  </div>
+</div>
+
+<!-- ══ AGENTS ══ -->
+<div class="panel" id="tab-agents">
+  <p class="ptitle">Agents IA autonomes</p>
+  <p class="psub">Flux de travail automatisés multi-étapes</p>
+  <div class="agent-grid">
+    <div class="agent-card selected" onclick="selectAgent('redacteur')" id="ac-redacteur">
+      <div class="agent-icon">✍️</div>
+      <div class="agent-name">Rédacteur</div>
+      <div class="agent-desc">Génère un contenu complet : recherche, structure, rédaction, SEO.</div>
+      <span class="agent-badge">4 étapes</span>
+    </div>
+    <div class="agent-card" onclick="selectAgent('correcteur')" id="ac-correcteur">
+      <div class="agent-icon">🔍</div>
+      <div class="agent-name">Correcteur</div>
+      <div class="agent-desc">Analyse orthographe, grammaire, style et cohérence.</div>
+      <span class="agent-badge">3 étapes</span>
+    </div>
+    <div class="agent-card" onclick="selectAgent('recherche')" id="ac-recherche">
+      <div class="agent-icon">🔎</div>
+      <div class="agent-name">Recherche</div>
+      <div class="agent-desc">Recherche approfondie avec sources et synthèse.</div>
+      <span class="agent-badge">4 étapes</span>
+    </div>
+  </div>
+  <div class="card" id="agentPanel">
+    <label id="agentInputLabel">Sujet</label>
+    <textarea id="agentInput" rows="5" placeholder="Entrez votre sujet..."></textarea>
+    <div class="btn-bar">
+      <button class="btn btn-p" onclick="runAgent()" id="agentRunBtn">🤖 Lancer</button>
+      <div class="loader" id="l-agent"><div class="dots"><span></span><span></span><span></span></div> Agent...</div>
+    </div>
+  </div>
+  <div id="agentSteps" style="display:none">
+    <div class="progress"><div class="progress-bar" id="agentProg"></div></div>
+    <div id="stepsContainer"></div>
+  </div>
+  <div id="agentFinalCard" style="display:none">
+    <div class="card">
+      <div class="out-hdr"><span class="out-lbl">✅ Résultat</span>
+        <button class="btn btn-s" style="padding:4px 10px;font-size:.72rem" onclick="cp('agentOut')">⎘</button>
+      </div>
+      <div class="outbox" id="agentOut"></div>
+    </div>
+  </div>
+</div>
+
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+// ═══════════════════════════════════════
+// CONFIG & STATE
+// ═══════════════════════════════════════
+let config={
+  apiKey:'',imageApiKey:'',openaiKey:'',
+  apiMode:'cloud', // 'cloud' or 'local'
+  localUrl:'http://localhost:11434',
+  model:'mistral-large-latest',
+  chatHist:[]
+};
+
+// Load saved keys
+function loadKeys(){
+  config.apiKey=localStorage.getItem('ms_mistral')||'';
+  config.imageApiKey=localStorage.getItem('ms_stability')||'';
+  config.openaiKey=localStorage.getItem('ms_openai')||'';
+  config.apiMode=localStorage.getItem('ms_mode')||'cloud';
+  config.localUrl=localStorage.getItem('ms_localurl')||'http://localhost:11434';
+  
+  document.getElementById('mistralKey').value=config.apiKey;
+  document.getElementById('stabilityKey').value=config.imageApiKey;
+  document.getElementById('openaiKey').value=config.openaiKey;
+  
+  updateDot('dotMistral',config.apiKey);
+  updateDot('dotStability',config.imageApiKey);
+  updateDot('dotOpenAI',config.openaiKey);
+  
+  document.getElementById('modeCloud').classList.toggle('active',config.apiMode==='cloud');
+  document.getElementById('modeLocal').classList.toggle('active',config.apiMode==='local');
+  
+  updateRealtime();
+  setInterval(updateRealtime,1000);
+}
+
+function saveKeys(){
+  config.apiKey=document.getElementById('mistralKey').value.trim();
+  config.imageApiKey=document.getElementById('stabilityKey').value.trim();
+  config.openaiKey=document.getElementById('openaiKey').value.trim();
+  
+  localStorage.setItem('ms_mistral',config.apiKey);
+  localStorage.setItem('ms_stability',config.imageApiKey);
+  localStorage.setItem('ms_openai',config.openaiKey);
+  localStorage.setItem('ms_mode',config.apiMode);
+  localStorage.setItem('ms_localurl',config.localUrl);
+  
+  updateDot('dotMistral',config.apiKey);
+  updateDot('dotStability',config.imageApiKey);
+  updateDot('dotOpenAI',config.openaiKey);
+  
+  testConnection();
+  toast('Clés sauvegardées !','ok');
+}
+
+function setAPIMode(mode){
+  config.apiMode=mode;
+  localStorage.setItem('ms_mode',mode);
+  document.getElementById('modeCloud').classList.toggle('active',mode==='cloud');
+  document.getElementById('modeLocal').classList.toggle('active',mode==='local');
+  updateRealtime();
+  toast('Mode '+ (mode==='cloud'?'Cloud':'Local') +' activé','ok');
+}
+
+function updateDot(id,val){
+  const d=document.getElementById(id);
+  d.className='dot '+(val&&val.length>8?'ok':'');
+}
+
+// Real-time info
+function updateRealtime(){
+  const now=new Date();
+  document.getElementById('rtTime').textContent=now.toLocaleTimeString('fr-FR');
+  document.getElementById('rtDate').textContent=now.toLocaleDateString('fr-FR',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+  document.getElementById('rtLocal').textContent=config.apiMode==='local'?'● Connecté':'○ Cloud';
+  document.getElementById('rtModel').textContent=config.apiMode==='local'?'Ollama':config.model.split('-')[1];
+}
+
+async function testConnection(){
+  if(config.apiMode==='local'){
+    try{
+      const r=await fetch(config.localUrl+'/api/tags');
+      if(r.ok){
+        document.getElementById('rtLocal').textContent='● Connecté';
+        document.getElementById('rtLocal').style.color='var(--ok)';
+      }
+    }catch(e){
+      document.getElementById('rtLocal').textContent='○ Offline';
+      document.getElementById('rtLocal').style.color='var(--er)';
+    }
+  }
+}
+
+// ═══════════════════════════════════════
+// TABS
+// ═══════════════════════════════════════
+document.querySelectorAll('.tb').forEach(b=>{
+  b.addEventListener('click',()=>{
+    document.querySelectorAll('.tb').forEach(x=>x.classList.remove('on'));
+    document.querySelectorAll('.panel').forEach(x=>x.classList.remove('on'));
+    b.classList.add('on');
+    document.getElementById('tab-'+b.dataset.tab).classList.add('on');
+  });
+});
+
+// ═══════════════════════════════════════
+// CHIPS
+// ═══════════════════════════════════════
+let ctVal='article de blog';
+document.querySelectorAll('#ctChips .chip').forEach(c=>{
+  c.addEventListener('click',()=>{
+    document.querySelectorAll('#ctChips .chip').forEach(x=>x.classList.remove('on'));
+    c.classList.add('on'); ctVal=c.dataset.v;
+  });
+});
+
+document.querySelectorAll('#webChips .chip').forEach(c=>{
+  c.addEventListener('click',()=>{
+    document.querySelectorAll('#webChips .chip').forEach(x=>x.classList.remove('on'));
+    c.classList.add('on');
+  });
+});
+
+// ═══════════════════════════════════════
+// TOAST & UTILS
+// ═══════════════════════════════════════
+function toast(msg,type){
+  type=type||'ok';
+  const t=document.getElementById('toast');
+  t.textContent=(type==='ok'?'✅ ':'❌ ')+msg;
+  t.className='toast show '+(type==='ok'?'ok':'er');
+  setTimeout(()=>{t.className='toast';},3000);
+}
+
+function cp(id){
+  const el=document.getElementById(id);
+  if(!el||el.classList.contains('empty')){toast('Rien à copier','er');return;}
+  navigator.clipboard.writeText(el.textContent).then(()=>toast('Copié !'));
+}
+
+function ld(id,on){
+  const l=document.getElementById('l-'+id);
+  if(l)l.className=on?'loader on':'loader';
+}
+
+function setOut(id,txt){
+  const el=document.getElementById(id);
+  if(!el)return;
+  el.textContent=txt;
+  el.classList.remove('empty');
+}
+
+// ═══════════════════════════════════════
+// API CALLS (Cloud & Local)
+// ═══════════════════════════════════════
+async function callAI(messages,opts={}){
+  const model=opts.model||config.model;
+  const temperature=opts.temperature||0.7;
+  
+  if(config.apiMode==='local'){
+    // Ollama local
+    try{
+      const r=await fetch(config.localUrl+'/api/generate',{
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({
+          model:model.includes('mistral')?'mistral':model,
+          prompt:messages[messages.length-1].content,
+          stream:false
+        })
+      });
+      if(!r.ok) throw new Error('Ollama error');
+      const d=await r.json();
+      return d.response;
+    }catch(e){
+      toast('Ollama non disponible. Vérifiez qu\'il est lancé.','er');
+      return null;
+    }
+  }else{
+    // Mistral Cloud
+    if(!config.apiKey){toast('Clé Mistral manquante','er');return null;}
+    try{
+      const r=await fetch('https://api.mistral.ai/v1/chat/completions',{
+        method:'POST',
+        headers:{'Content-Type':'application/json','Authorization':'Bearer '+config.apiKey},
+        body:JSON.stringify({model,messages,temperature,max_tokens:opts.max||2000})
+      });
+      if(!r.ok){
+        let m='Erreur '+r.status;
+        try{const e=await r.json();m=e.message||m;}catch(x){}
+        toast(m,'er');return null;
+      }
+      const d=await r.json();
+      return d.choices?.[0]?.message?.content||'';
+    }catch(e){toast('Erreur: '+e.message,'er');return null;}
+  }
+}
+
+// ═══════════════════════════════════════
+// GENERATION FUNCTIONS
+// ═══════════════════════════════════════
+async function gen(mode){
+  ld(mode,true);
+  try{
+    if(mode==='red'){
+      const prompt=document.getElementById('redPrompt').value.trim();
+      if(!prompt){toast('Entrez un sujet','er');return;}
+      const lang=document.getElementById('redLang').value;
+      const temp=parseFloat(document.getElementById('tvSlider').value);
+      const res=await callAI([{role:'user',content:'Génère un(e) '+ctVal+' en '+lang+' sur : "'+prompt+'". Rédige directement.'}],{temperature:temp});
+      if(res)setOut('redOut',res);
+    }
+    else if(mode==='code'){
+      const inp=document.getElementById('codeIn').value.trim();
+      if(!inp){toast('Entrez une description','er');return;}
+      const m=document.getElementById('codeMode').value;
+      const lang=document.getElementById('codeLang').value;
+      const prompts={
+        gen:'Génère du code '+lang+' pour : '+inp,
+        exp:'Explique ce code étape par étape :\n'+inp,
+        fix:'Corrige ce code :\n'+inp,
+        opt:'Optimise ce code :\n'+inp
+      };
+      const res=await callAI([{role:'user',content:prompts[m]}],{temperature:0.3});
+      if(res)setOut('codeOut',res);
+    }
+  }catch(e){toast('Erreur: '+e.message,'er');}
+  finally{ld(mode,false);}
+}
+
+// ═══════════════════════════════════════
+// WEBSITE GENERATOR
+// ═══════════════════════════════════════
+async function genWebsite(){
+  const prompt=document.getElementById('webPrompt').value.trim();
+  if(!prompt){toast('Décris ton site','er');return;}
+  
+  ld('web',true);
+  const type=document.querySelector('#webChips .chip.on').dataset.v;
+  
+  const res=await callAI([{role:'user',content:'Crée un site web complet en HTML/CSS/JS autonome (un seul fichier) de type "'+type+'". '+prompt+'. Le code doit être fonctionnel, moderne et responsive. Fournis UNIQUEMENT le code HTML complet.'}],{temperature:0.3,max:4000});
+  
+  if(res){
+    // Extract HTML
+    const htmlMatch=res.match(/```html?([\s\S]*?)```/) || res.match(/<!DOCTYPE[\s\S]*/);
+    const html=htmlMatch?htmlMatch[1]||htmlMatch[0]:res;
+    
+    // Display preview
+    const frame=document.getElementById('webFrame');
+    frame.srcdoc=html;
+    document.getElementById('webPreview').style.display='block';
+    document.getElementById('webPreview').scrollIntoView({behavior:'smooth'});
+    toast('Site généré !','ok');
+  }
+  ld('web',false);
+}
+
+function refreshWeb(){
+  const frame=document.getElementById('webFrame');
+  frame.srcdoc=frame.srcdoc;
+}
+
+function downloadWeb(){
+  const frame=document.getElementById('webFrame');
+  const blob=new Blob([frame.srcdoc],{type:'text/html'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='website.html';
+  a.click();
+}
+
+// ═══════════════════════════════════════
+// IMAGE GENERATION
+// ═══════════════════════════════════════
+async function enhanceImgPrompt(){
+  const p=document.getElementById('imgPrompt').value.trim();
+  if(!p){toast('Entrez un prompt','er');return;}
+  ld('img',true);
+  const res=await callAI([{role:'user',content:'Améliore ce prompt pour génération d\'image (en anglais, détaillé, max 100 mots) : '+p}]);
+  if(res){document.getElementById('imgPrompt').value=res;toast('Prompt amélioré !');}
+  ld('img',false);
+}
+
+async function genImg(){
+  const prompt=document.getElementById('imgPrompt').value.trim();
+  if(!prompt){toast('Entrez un prompt','er');return;}
+  
+  const src=document.getElementById('imgSrc').value;
+  const style=document.getElementById('imgStyle').value;
+  const size=document.getElementById('imgSize').value;
+  const [w,h]=size.split('x').map(Number);
+  const fullPrompt=prompt+(style?' '+style:'');
+  
+  ld('img',true);
+  const results=document.getElementById('imgResults');
+  results.innerHTML='';
+  
+  try{
+    if(src==='pollinations'){
+      const seed=Math.floor(Math.random()*9999);
+      const url='https://image.pollinations.ai/prompt/'+encodeURIComponent(fullPrompt)+'?width='+w+'&height='+h+'&seed='+seed+'&nologo=true';
+      
+      results.innerHTML='<div class="card"><div class="img-grid"><div class="img-card"><div class="img-ph">⏳...</div></div></div></div>';
+      
+      const img=document.createElement('img');
+      img.onload=function(){
+        results.querySelector('.img-ph').replaceWith(img);
+        const dl=document.createElement('button');
+        dl.className='dl';dl.textContent='⬇';
+        dl.onclick=()=>{const a=document.createElement('a');a.href=url;a.download='image.jpg';a.click();};
+        results.querySelector('.img-card').appendChild(dl);
+      };
+      img.src=url;
+      toast('Image générée !');
+    }
+    else if(src==='stability'){
+      if(!config.imageApiKey){toast('Clé Stability manquante','er');return;}
+      const r=await fetch('https://api.stability.ai/v1/generation/stable-diffusion-v1-6/text-to-image',{
+        method:'POST',
+        headers:{'Content-Type':'application/json','Authorization':'Bearer '+config.imageApiKey},
+        body:JSON.stringify({text_prompts:[{text:fullPrompt}],height:h,width:w,samples:1})
+      });
+      if(!r.ok) throw new Error('Stability error');
+      const data=await r.json();
+      results.innerHTML='<div class="card"><div class="img-grid"><div class="img-card"><img src="data:image/png;base64,'+data.artifacts[0].base64+'"></div></div></div>';
+      toast('Image Stability générée !');
+    }
+    else if(src==='dalle'){
+      if(!config.openaiKey){toast('Clé OpenAI manquante','er');return;}
+      const r=await fetch('https://api.openai.com/v1/images/generations',{
+        method:'POST',
+        headers:{'Content-Type':'application/json','Authorization':'Bearer '+config.openaiKey},
+        body:JSON.stringify({model:'dall-e-3',prompt:fullPrompt,n:1,size:size})
+      });
+      if(!r.ok) throw new Error('DALL-E error');
+      const data=await r.json();
+      results.innerHTML='<div class="card"><div class="img-grid"><div class="img-card"><img src="'+data.data[0].url+'"></div></div></div>';
+      toast('Image DALL-E générée !');
+    }
+  }catch(e){toast('Erreur: '+e.message,'er');}
+  finally{ld('img',false);}
+}
+
+// ═══════════════════════════════════════
+// VIDEO GENERATION
+// ═══════════════════════════════════════
+async function genVideo(){
+  const prompt=document.getElementById('vidPrompt').value.trim();
+  if(!prompt){toast('Décris ta vidéo','er');return;}
+  
+  ld('vid',true);
+  const type=document.querySelector('#vidChips .chip.on').dataset.v;
+  
+  let res='';
+  if(type==='scénario'){
+    res=await callAI([{role:'user',content:'Crée un scénario vidéo complet pour : "'+prompt+'". Inclus : synopsis, personnages, lieux, structure narrative, dialogues clés.'}]);
+  }else if(type==='storyboard'){
+    res=await callAI([{role:'user',content:'Crée un storyboard détaillé pour : "'+prompt+'". Pour chaque plan : description visuelle, angle caméra, durée, son.'}]);
+  }else{
+    res=await callAI([{role:'user',content:'Crée un script de tournage pour : "'+prompt+'". Inclus : liste du matériel, planning, équipe nécessaire, budget estimé.'}]);
+  }
+  
+  if(res){
+    document.getElementById('vidOut').textContent=res;
+    document.getElementById('vidResult').style.display='block';
+    document.getElementById('vidInfo').textContent='Généré le '+new Date().toLocaleString('fr-FR');
+    toast('Vidéo générée !','ok');
+  }
+  ld('vid',false);
+}
+
+// ═══════════════════════════════════════
+// CHAT
+// ═══════════════════════════════════════
+function appendMsg(role,txt){
+  const box=document.getElementById('chatBox');
+  const ph=box.querySelector('div[style*="margin:auto"]');
+  if(ph)ph.remove();
+  
+  const d=document.createElement('div');
+  d.className='cm '+role;
+  const safe=txt.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  d.innerHTML='<span class="crole">'+(role==='user'?'Vous':'IA')+'</span><div class="bubble">'+safe+'</div>';
+  box.appendChild(d);
+  box.scrollTop=box.scrollHeight;
+}
+
+async function sendChat(){
+  const inp=document.getElementById('chatIn');
+  const msg=inp.value.trim();
+  if(!msg)return;
+  
+  const persona=document.getElementById('chatPersona').value;
+  inp.value='';
+  
+  appendMsg('user',msg);
+  config.chatHist.push({role:'user',content:msg});
+  
+  ld('chat',true);
+  document.getElementById('chatBtn').disabled=true;
+  
+  const messages=[{role:'system',content:'Tu es '+persona+'. Réponds de manière précise.'}].concat(config.chatHist);
+  const res=await callAI(messages,{temperature:0.7});
+  
+  if(res){
+    appendMsg('assistant',res);
+    config.chatHist.push({role:'assistant',content:res});
+  }
+  
+  ld('chat',false);
+  document.getElementById('chatBtn').disabled=false;
+}
+
+function chatKey(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendChat();}}
+function clearChat(){config.chatHist=[];document.getElementById('chatBox').innerHTML='<div style="text-align:center;color:var(--mu);font-size:.8rem;margin:auto">Conversation effacée ✨</div>';}
+
+// ═══════════════════════════════════════
+// AGENTS
+// ═══════════════════════════════════════
+let currentAgent='redacteur';
+const agentDefs={
+  redacteur:{
+    label:'Sujet de l\'article',
+    steps:[
+      {title:'🔍 Analyse',prompt:s=>'Analyse ce sujet et propose 3 angles : "'+s+'"'},
+      {title:'📐 Plan',prompt:(s,p)=>'Crée un plan détaillé basé sur : '+p},
+      {title:'✍️ Rédaction',prompt:(s,p)=>'Rédige l\'article complet basé sur ce plan : '+p},
+      {title:'🎯 SEO',prompt:(s,p)=>'Optimise SEO pour cet article'}
+    ]
+  },
+  correcteur:{
+    label:'Texte à corriger',
+    steps:[
+      {title:'🔍 Diagnostic',prompt:s=>'Diagnostique ce texte :\n\n'+s},
+      {title:'📝 Corrections',prompt:(s,p)=>'Corrige basé sur : '+p},
+      {title:'✅ Final',prompt:(s,p)=>'Version finale corrigée'}
+    ]
+  },
+  recherche:{
+    label:'Sujet de recherche',
+    steps:[
+      {title:'❓ Questions',prompt:s=>'Génère 8 questions de recherche sur : "'+s+'"'},
+      {title:'🗺️ Angles',prompt:(s,p)=>'Cartographie les angles pour : '+p},
+      {title:'📚 Synthèse',prompt:(s,p)=>'Synthèse structurée basée sur : '+p},
+      {title:'📖 Sources',prompt:s=>'Sources pour : "'+s+'"'}
+    ]
+  }
+};
+
+function selectAgent(name){
+  currentAgent=name;
+  document.querySelectorAll('.agent-card').forEach(c=>c.classList.remove('selected'));
+  document.getElementById('ac-'+name).classList.add('selected');
+  const def=agentDefs[name];
+  document.getElementById('agentInputLabel').textContent=def.label;
+  document.getElementById('agentSteps').style.display='none';
+  document.getElementById('agentFinalCard').style.display='none';
+}
+
+async function runAgent(){
+  const input=document.getElementById('agentInput').value.trim();
+  if(!input){toast('Entrez un sujet','er');return;}
+  
+  const def=agentDefs[currentAgent];
+  const steps=def.steps;
+  
+  document.getElementById('agentRunBtn').disabled=true;
+  ld('agent',true);
+  document.getElementById('agentSteps').style.display='block';
+  document.getElementById('agentFinalCard').style.display='none';
+  
+  const container=document.getElementById('stepsContainer');
+  container.innerHTML='';
+  const prog=document.getElementById('agentProg');
+  
+  let prevOutput='';
+  let finalOutput='';
+  
+  for(let i=0;i<steps.length;i++){
+    const step=steps[i];
+    const stepEl=document.createElement('div');
+    stepEl.className='step running';
+    stepEl.innerHTML='<div class="step-num">'+(i+1)+'</div><div class="step-txt"><strong>'+step.title+'</strong><br><span style="color:var(--mu)">En cours...</span></div>';
+    container.appendChild(stepEl);
+    
+    prog.style.width=((i/steps.length)*100)+'%';
+    
+    const prompt=i===0?step.prompt(input):step.prompt(input,prevOutput);
+    const res=await callAI([{role:'user',content:prompt}],{temperature:0.6});
+    
+    if(!res){toast('Erreur étape '+(i+1),'er');break;}
+    
+    prevOutput=res;
+    finalOutput=res;
+    
+    stepEl.className='step done';
+    stepEl.innerHTML='<div class="step-num">'+(i+1)+'</div><div class="step-txt"><strong>'+step.title+'</strong><br><span style="color:var(--ok)">✓ Terminé</span></div>';
+  }
+  
+  prog.style.width='100%';
+  document.getElementById('agentOut').textContent=finalOutput;
+  document.getElementById('agentFinalCard').style.display='block';
+  
+  ld('agent',false);
+  document.getElementById('agentRunBtn').disabled=false;
+  toast('Agent terminé !');
+}
+
+// Init
+loadKeys();
+</script>
+</body>
+</html>
